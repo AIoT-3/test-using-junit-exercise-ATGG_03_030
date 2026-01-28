@@ -124,7 +124,7 @@ class MemberPreconditionsTest {
         assertThrows(IllegalArgumentException.class, () -> {
             new Member("Soki", "pass24dwafs5", null,
                     "dlwifka@gmail.com", 20);
-        }, "아이디는 필수 입력값입니다.");
+        }, "이름은 필수 입력값입니다.");
     }
 
     @Test
@@ -138,7 +138,7 @@ class MemberPreconditionsTest {
         assertThrows(IllegalArgumentException.class, () -> {
             new Member("Soki", "pass24dwafs5", "보람",
                     "dlwifkagmail.com", 20);
-        }, "아이디는 필수 입력값입니다.");
+        }, "올바른 이메일 형식이 아닙니다.");
     }
 
     @Test
