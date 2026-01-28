@@ -5,6 +5,7 @@ import com.nhnacademy.member.repository.MemberRepository;
 import com.nhnacademy.member.service.MemberService;
 
 import java.util.List;
+import java.util.Objects;
 
 
 /**
@@ -21,7 +22,11 @@ public class MemberServiceImpl implements MemberService {
      */
     public MemberServiceImpl(MemberRepository memberRepository) {
         //TODO#3-1 외부에서 생성된 MemberRepository를 주입 받습니다.
+        if(Objects.isNull(memberRepository)) {
+            throw new IllegalArgumentException("memberRepository 값이 null");
+        }
 
+        this.memberRepository = memberRepository;
     }
 
     /**
@@ -32,7 +37,7 @@ public class MemberServiceImpl implements MemberService {
     @Override
     public void createMember(Member member) {
         //TODO#3-2 구현
-
+        memberRepository.save(member);
     }
 
     /**
@@ -44,7 +49,7 @@ public class MemberServiceImpl implements MemberService {
     @Override
     public Member getMember(String id) {
         //TODO#3-3 구현
-        return null;
+        return memberRepository.findById(id).orElseThrow();
     }
 
     /**
@@ -55,7 +60,7 @@ public class MemberServiceImpl implements MemberService {
     @Override
     public List<Member> getAllMembers() {
         //TODO#3-3 구현
-        return null;
+        return memberRepository.findAll();
     }
 
     /**
@@ -66,7 +71,7 @@ public class MemberServiceImpl implements MemberService {
     @Override
     public void updateMember(Member member) {
         //TODO#3-4 구현
-
+        memberRepository.update(member);
     }
 
     /**
@@ -77,7 +82,7 @@ public class MemberServiceImpl implements MemberService {
     @Override
     public void deleteMember(String id) {
         //TODO#3-5 구현
-
+        memberRepository.deleteById(id);
     }
 
 }
