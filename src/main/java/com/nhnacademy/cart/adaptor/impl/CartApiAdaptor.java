@@ -23,13 +23,11 @@ public class CartApiAdaptor implements CartAdaptor {
     private final String API_URL = "http://220.67.216.11:8000";
 
     private final ObjectMapper objectMapper;
-    private final HttpClient httpClient;
+
 
     public CartApiAdaptor(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
-        this.httpClient = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(2))
-                .build();
+
     }
 
     //TODO#3-2 - 장바구니 api 구현, 테스트 코드 작성 (필수)
@@ -46,7 +44,9 @@ public class CartApiAdaptor implements CartAdaptor {
                 .GET()
                 .build();
 
-        try{
+        try(
+                HttpClient httpClient = HttpClient.newHttpClient();
+                ){
             HttpResponse<String> response = httpClient.send(httpRequest, HttpResponse.BodyHandlers.ofString());
 
             if(response.statusCode() == 200) {
