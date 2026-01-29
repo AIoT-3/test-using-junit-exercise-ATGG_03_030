@@ -1,9 +1,9 @@
 package com.nhnacademy.login.adaptor.impl;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nhnacademy.login.domain.LoginRequest;
 import com.nhnacademy.login.domain.LoginResponse;
+import com.nhnacademy.login.exception.LoginException;
 import com.nhnacademy.login.exception.UnauthorizedException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
@@ -11,29 +11,17 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.test.web.client.MockRestServiceServer;
-import org.springframework.web.client.RestTemplate;
-
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 
 class LoginApiAdaptorTest {
 
     private static final Logger log = LoggerFactory.getLogger(LoginApiAdaptorTest.class);
     private static LoginApiAdaptor loginApiAdaptor = null;
-    private static MockRestServiceServer mockServer;
-    private static ObjectMapper objectMapper = new ObjectMapper();
 
     @BeforeAll
     static void setUp() {
-        RestTemplate restTemplate = new RestTemplate();
-        loginApiAdaptor = new LoginApiAdaptor(restTemplate);
-        mockServer = MockRestServiceServer.createServer(restTemplate);
+        ObjectMapper objectMapper = new ObjectMapper();
+        loginApiAdaptor  = new LoginApiAdaptor(objectMapper);
     }
 
     //TODO#2-3 로그인 API TEST 코드작성
@@ -44,20 +32,18 @@ class LoginApiAdaptorTest {
      */
     @Test
     @DisplayName("로그인 성공 테스트")
-    void doLogin_success() throws JsonProcessingException {
-        LoginRequest request = new LoginRequest("nhnacademy", "1234");
-        String expectRequestJson = objectMapper.writeValueAsString(request);
-        String mockResponseJson = "{\"cartId\": 100, \"userId\": \"nhnacademy\", \"userName\": \"NHN 아카데미\"}";
+    void doLogin_success() {
+        LoginRequest loginRequest = new LoginRequest("nhnacademy", "1234");
 
-        mockServer.expect(requestTo("http://220.67.216.11:8000/api/users/login"))
-                .andExpect(content().string(expectRequestJson))
-                .andRespond(withSuccess(mockResponseJson, MediaType.APPLICATION_JSON));
+        LoginResponse response = loginApiAdaptor.doLogin(loginRequest);
+        Assertions.assertNotNull(response);
 
-        LoginResponse loginResponse = loginApiAdaptor.doLogin(request);
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(1000L, response.getCartId()),
+                () -> Assertions.assertEquals("nhnacademy", response.getMemberId()),
+                () -> Assertions.assertEquals("아카데미", response.getMemberName())
+        );
 
-        Assertions.assertEquals(100L, loginResponse.getCartId());
-        Assertions.assertEquals("nhnacademy", loginResponse.getMemberId());
-        Assertions.assertEquals("NHN 아카데미", loginResponse.getMemberName());
     }
 
     /**
@@ -67,13 +53,9 @@ class LoginApiAdaptorTest {
     @Test
     @DisplayName("잘못된 인증 정보로 로그인 실패 테스트")
     void doLogin_failureWithInvalidCredentials() {
-        mockServer.expect(requestTo("http://220.67.216.11:8000/api/users/login"))
-                .andRespond(withStatus(HttpStatus.UNAUTHORIZED));
+        LoginRequest loginRequest = new LoginRequest("nhnacadeadwmdy", "1234");
 
-        Assertions.assertThrows(UnauthorizedException.class, () -> {
-            loginApiAdaptor.doLogin(new LoginRequest("nhnacademy", "1234"));
-        });
-
+        Assertions.assertThrows(UnauthorizedException.class, () -> loginApiAdaptor.doLogin(loginRequest));
     }
 
     /**
@@ -83,7 +65,9 @@ class LoginApiAdaptorTest {
     @Test
     @DisplayName("빈 인증 정보로 로그인 실패 테스트")
     void doLogin_failureWithEmptyCredentials() {
+        LoginRequest loginRequest = new LoginRequest("", "");
 
+        Assertions.assertThrows(LoginException.class, () -> loginApiAdaptor.doLogin(loginRequest));
     }
 
     /**
@@ -93,7 +77,9 @@ class LoginApiAdaptorTest {
     @Test
     @DisplayName("null 인증 정보로 로그인 실패 테스트")
     void doLogin_failureWithNullCredentials() {
+        LoginRequest loginRequest = new LoginRequest(null, null);
 
+        Assertions.assertThrows(LoginException.class, () -> loginApiAdaptor.doLogin(loginRequest));
     }
 
 }
