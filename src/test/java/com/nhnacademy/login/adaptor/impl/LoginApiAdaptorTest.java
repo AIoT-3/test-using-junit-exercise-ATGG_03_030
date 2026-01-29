@@ -14,7 +14,7 @@ class LoginApiAdaptorTest {
 
     @BeforeAll
     static void setUp() {
-
+        loginApiAdaptor = new LoginApiAdaptor();
     }
 
     //TODO#2-3 로그인 API TEST 코드작성

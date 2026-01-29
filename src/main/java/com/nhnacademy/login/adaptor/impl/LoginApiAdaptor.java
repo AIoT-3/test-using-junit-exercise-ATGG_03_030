@@ -14,7 +14,6 @@ public class LoginApiAdaptor implements LoginAdaptor {
     private final Logger log = LoggerFactory.getLogger(this.getClass());
 
 
-    
     @Override
     public LoginResponse doLogin(LoginRequest loginRequest) {
 

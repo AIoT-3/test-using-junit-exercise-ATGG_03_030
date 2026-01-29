@@ -1,11 +1,11 @@
 package com.nhnacademy.member.domain;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class MemberTest {
 
@@ -112,25 +112,41 @@ public class MemberTest {
     @Test
     @DisplayName("회원 현금 조회 성공")
     void getMoney_returnsCorrectMoney() {
-
+        assertEquals(100_0000, member.getMoney());
     }
 
     @Test
     @DisplayName("회원 포인트 조회 성공")
     void getPoint_returnsCorrectPoint() {
-
+        assertEquals(100_0000, member.getPoint());
     }
     
     
     @Test
     @DisplayName("현금결제")
     void payWithMoney() {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> member.payWithMoney(-1),
+                "결제할 금액은 0 이상이어야합니다.");
 
+        member.payWithMoney(100_000);
+        assertEquals(900_000, member.getMoney());
     }
 
     @Test
     @DisplayName("포인트결제")
     void payWithPoint() {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> member.payWithPoint(-1),
+                "결제할 금액은 0 이상이어야합니다.");
 
+        member.payWithPoint(600_000);
+
+        assertEquals(400_000, member.getPoint());
+
+        member.payWithPoint(600_000);
+
+        assertAll(
+                () -> assertEquals(0, member.getPoint()),
+                () -> assertEquals(800_000, member.getMoney())
+        );
     }
 }
