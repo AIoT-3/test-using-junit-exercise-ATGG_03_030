@@ -17,7 +17,7 @@ public class Member {
 
     public Member(String id, String password, String name, String email, int age) {
         validateId(id);
-        validatePassword(password);
+        //validatePassword(password);
         validateName(name);
         validateEmail(email);
         validateAge(age);
